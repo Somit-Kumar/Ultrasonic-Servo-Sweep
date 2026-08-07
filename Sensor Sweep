@@ -1,0 +1,61 @@
+#include "Servo.h"
+
+#define trigPin 8
+#define echoPin 7
+#define thresholdDistance 5  // Distance threshold in cm
+
+Servo myServo;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+  
+  myServo.attach(9);  // Attach servo to pin 9
+  myServo.write(90);  // Start with the servo in the middle position
+}
+
+void loop() {
+  // Measure the distance
+  long distance = getDistance();
+
+  Serial.print("Distance: ");
+  Serial.print(distance);
+  Serial.println(" cm");
+
+  // Check if distance is below threshold
+  if (distance > 0 && distance <= thresholdDistance) {
+    // Start sweeping the servo if an object is within 2 cm
+    sweepServo();
+  } 
+
+  delay(500);
+}
+
+long getDistance() {
+  // Clear the trigPin
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+
+  // Trigger the sensor by setting the trigPin high for 10 microseconds
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+
+  // Read the echoPin and convert to distance
+  long duration = pulseIn(echoPin, HIGH);
+  long distance = duration * 0.034 / 2; // Speed of sound = 0.034 cm/us
+
+  return distance;
+}
+
+void sweepServo() {
+  for (int pos = 0; pos <= 180; pos += 5) {
+    myServo.write(pos);
+    delay(50);  // Delay to make the servo move smoothly
+  }
+  for (int pos = 180; pos >= 0; pos -= 5) {
+    myServo.write(pos);
+    delay(50);  // Delay to make the servo move smoothly
+  }
+}
